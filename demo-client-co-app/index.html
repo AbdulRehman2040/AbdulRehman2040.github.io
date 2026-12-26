@@ -94,6 +94,9 @@ small{color:var(--muted);font-size:13px;line-height:1.4}
 @keyframes up{from{transform:translateY(40px);opacity:.6}}@keyframes fade{from{opacity:0}}
 .toast{position:absolute;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translate(-50%,20px);max-width:calc(100% - 32px);background:#0f172a;color:#fff;font-size:14px;font-weight:600;padding:11px 16px;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:30}
 .toast.show{opacity:1;transform:translate(-50%,0)}.toast.bad{background:var(--danger)}
+.loadbar{position:fixed;top:0;left:0;right:0;height:3px;z-index:50;pointer-events:none;opacity:0;transition:opacity .2s;overflow:hidden}.loadbar::before{content:"";position:absolute;top:0;bottom:0;left:-40%;width:40%;border-radius:2px;background:linear-gradient(90deg,transparent,var(--brand),#fff8,transparent);animation:ld 1.1s ease-in-out infinite}.loadbar.on{opacity:1}@keyframes ld{to{left:100%}}
+.thumb img{transition:opacity .35s}.thumb img.loading{opacity:0}.thumb{background:linear-gradient(90deg,var(--line) 25%,var(--card) 50%,var(--line) 75%);background-size:200% 100%;animation:sh 1.2s linear infinite}
+.screen>*{animation:in .18s ease-out}@keyframes in{from{opacity:0;transform:translateY(4px)}}
 .signin{margin:auto;padding:28px;text-align:center;max-width:400px;display:grid;gap:8px}.signin h1{margin:0}.signin p{margin:0;color:var(--muted);line-height:1.5}.signin .bad{color:var(--danger)}
 </style>
 </head>
