@@ -1,0 +1,16 @@
+{
+  "template": "harborline-plumbing",
+  "subdomain": "demo-client-two",
+  "business": {
+    "name": "Demo Client Two",
+    "phone": "(425) 555-0188",
+    "email": "",
+    "trade": "",
+    "region": "",
+    "services": [
+      "Leak repair",
+      "Water heaters"
+    ]
+  },
+  "builtWith": "Harborline Plumbing"
+}
