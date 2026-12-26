@@ -79,7 +79,22 @@
     var w = String(name || "").replace(/&/g, " ").split(/\s+/).filter(function (x) { return /[A-Za-z0-9]/.test(x); });
     return ((w[0] || "")[0] || "A").toUpperCase() + ((w[1] || "")[0] || "").toUpperCase();
   }
+  /* the slim loading bar at the top while the app fetches (shown only past 150ms, so quick answers do not flicker) */
+  var inFlight = 0, barTimer = 0;
+  var bar = document.createElement("div");
+  bar.className = "loadbar";
+  document.body.appendChild(bar);
+  function busy(on) {
+    inFlight = Math.max(0, inFlight + (on ? 1 : -1));
+    clearTimeout(barTimer);
+    if (inFlight) barTimer = setTimeout(function () { if (inFlight) bar.classList.add("on"); }, 150);
+    else bar.classList.remove("on");
+  }
   function call(action, body) {
+    busy(true);
+    return fetchApi(action, body).then(function (j) { busy(false); return j; }, function (e) { busy(false); throw e; });
+  }
+  function fetchApi(action, body) {
     return fetch(API, {
       method: "POST",
       headers: Object.assign({ "content-type": "application/json" }, session ? { authorization: "Bearer " + session } : {}),
@@ -498,7 +513,8 @@
       shown.forEach(function (i) {
         var b = el("button", "thumb");
         b.type = "button";
-        var img = el("img");
+        var img = el("img", "loading");
+        img.addEventListener("load", function () { img.classList.remove("loading"); });
         img.src = i.url;
         img.alt = i.alt || i.name;
         img.loading = "lazy";
