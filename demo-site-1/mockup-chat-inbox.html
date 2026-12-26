@@ -190,6 +190,7 @@ function transportAbly(config, identity) {
   var channel = null;
   var listeners = [];
   var statusListeners = [];
+  var signalListeners = [];
   var status = 'connecting';
 
   function setStatus(next) {
@@ -213,7 +214,25 @@ function transportAbly(config, identity) {
       at: data.at.slice(0, 40),
       visitorId: typeof data.visitorId === 'string' ? data.visitorId.slice(0, 64) : '',
       name: typeof data.name === 'string' ? data.name.slice(0, 60) : '',
+      // a photo sent from the Mobile Controller (an https address), and what the page knows about its visitor
+      image: typeof data.image === 'string' && /^https:\/\//.test(data.image) ? data.image.slice(0, 600) : '',
+      meta: cleanMeta(data.meta),
     };
+  }
+  function cleanMeta(m) {
+    if (!m || typeof m !== 'object') return undefined;
+    var out = {};
+    ['page', 'device', 'tz', 'lang', 'ref'].forEach(function (k) { if (typeof m[k] === 'string' && m[k]) out[k] = m[k].slice(0, 160); });
+    return Object.keys(out).length ? out : undefined;
+  }
+  /** typing / delivered / seen: small notes on the same channel, never kept as messages. */
+  function cleanSignal(data) {
+    if (typeof data === 'string') {
+      try { data = JSON.parse(data); } catch (e) { return null; }
+    }
+    if (!data || (data.kind !== 'typing' && data.kind !== 'delivered' && data.kind !== 'seen')) return null;
+    if (data.from !== 'visitor' && data.from !== 'agent') return null;
+    return { kind: data.kind, from: data.from, visitorId: String(data.visitorId || '').slice(0, 64), at: String(data.at || '').slice(0, 40) };
   }
 
   /**
@@ -298,6 +317,12 @@ function transportAbly(config, identity) {
           setStatus(s === 'connected' ? 'online' : s === 'initialized' || s === 'connecting' ? 'connecting' : 'offline');
         });
         channel = client.channels.get(channelName);
+        channel.subscribe('signal', function (m) {
+          var sig = cleanSignal(m.data);
+          if (sig) signalListeners.forEach(function (fn) { fn(sig); });
+        });
+        // a visitor's page is "online" while it is open (the Mobile Controller shows a dot); an inbox page is not a visitor
+        if (who && !opts.invite) { try { channel.presence.enter({ visitorId: who }).catch(function () {}); } catch (e) {} }
         return channel.subscribe('message', function (m) {
           var message = normalise(m.data);
           if (message) listeners.forEach(function (fn) { fn(message); });
@@ -333,6 +358,14 @@ function transportAbly(config, identity) {
     onStatus: function (fn) {
       statusListeners.push(fn);
       fn(status);
+    },
+    /** A note for the other side: { kind: typing | delivered | seen, from, visitorId, at }. Best effort, never queued. */
+    signal: function (kind, data) {
+      if (!channel) return Promise.resolve();
+      return channel.publish('signal', { kind: kind, from: data.from, visitorId: data.visitorId, at: data.at || new Date().toISOString() }).catch(function () {});
+    },
+    onSignal: function (fn) {
+      signalListeners.push(fn);
     },
     close: function () {
       try { if (client) client.close(); } catch (e) { /* closing is best effort */ }
