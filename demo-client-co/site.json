@@ -1,0 +1,17 @@
+{
+  "template": "stonecraft",
+  "subdomain": "demo-client-co",
+  "business": {
+    "name": "Demo Client Co",
+    "phone": "(425) 555-0177",
+    "email": "hello@example.com",
+    "trade": "Concrete",
+    "region": "Seattle, WA",
+    "services": [
+      "Patios",
+      "Walkways",
+      "Retaining walls"
+    ]
+  },
+  "builtWith": "StoneCraft"
+}
