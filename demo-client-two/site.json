@@ -3,10 +3,10 @@
   "subdomain": "demo-client-two",
   "business": {
     "name": "Demo Client Two",
-    "phone": "(425) 555-0188",
-    "email": "",
-    "trade": "",
-    "region": "",
+    "phone": "(425) 555-0177",
+    "email": "hello@example.com",
+    "trade": "Concrete",
+    "region": "Seattle, WA",
     "services": [
       "Leak repair",
       "Water heaters"
